@@ -1,149 +1,238 @@
 let table;
-
-let labels = [];   // labels[sample] is the name of a point in time, like "Jan 2022"
-let values = [];   // values[layer][sample] is the height of one layer at one point in time
-
-// vivid colors on a white background
-let colors = [
-    "#ff3366", "#ff7a00", "#ffd400", "#7cff4f", "#00e5a0",
-    "#00c2ff", "#3d5aff", "#9b5cff", "#ff4fd8", "#111111",
-];
-
-let margin = 80;                  // the space left and right of the chart
-let handleRadius = 10;            // half the size of a handle
-let chartTop;                     // the top of the chart
-let chartBottom;                  // the baseline of the chart
-let sliderY;                      // the height of the time slider
-let sliderLeft, sliderRight;      // where the slider starts and ends, and also the left and right edge of the chart
-let handleX1, handleX2;           // the x-positions of the two handles
-let dragging = 0;                 // 0 = no handle, 1 = left handle, 2 = right handle
-let maxTotal = 0;                 // the highest stack of all layers, to scale the chart
+let Frequency = [];
+let Departures = [];
+let DailyTotalDepartures = [];
+let video;
+let line2 = '#e20a16';
+let line5 = '#734522';
+let line7 = '#000000';
+let line9 = '#12296f';
+let line11 = '#00892f';
+let line13 = '#ffcc00';
+let vbzBlue = '#019ee0';
+//defined rectangle parameters for later reuse of rectangles
+let cornerRadius = 40;
+let cornerRadius2 = 80;
+let animatedCounter = 0;
 
 async function setup() {
     createCanvas(windowWidth, windowHeight);
-    noStroke();
+    
+    //CSV components
+    table = await loadTable('paradeplatz_simple.csv', ",", "header");
 
-    table = await loadTable("layers.csv", ",", "header");
-
-    // the first column holds the labels, every other column is one layer
-    let sampleCount = table.getRowCount();
-    let layerCount = table.getColumnCount() - 1;
-
-    for (let sample = 0; sample < sampleCount; sample++) {
-        labels.push(table.getString(sample, 0));
+    for(let row = 0; row < table.getRowCount(); row++) {
+      Frequency.push(table.getNum(row, "Frequency"));
+      Departures.push(table.getNum(row, "Departures"));
+      DailyTotalDepartures.push(table.getNum(row, "DailyTotalDepartures"));
     }
 
-    for (let layer = 0; layer < layerCount; layer++) {
-        values[layer] = [];
-        for (let sample = 0; sample < sampleCount; sample++) {
-            values[layer].push(table.getNum(sample, layer + 1));
-        }
-    }
-
-    // find the highest stack, so the tallest sample fills the chart
-    for (let sample = 0; sample < sampleCount; sample++) {
-        let total = 0;
-        for (let layer = 0; layer < layerCount; layer++) {
-            total += values[layer][sample];
-        }
-        maxTotal = max(maxTotal, total);
-    }
-
-    chartTop = 60;
-    sliderY = height - 90;
-    chartBottom = sliderY - 50;
-    sliderLeft = margin;
-    sliderRight = width - margin;
-    handleX1 = sliderLeft;
-    handleX2 = sliderRight;
+  //video components
+  video = createVideo(['Paradeplatz.mp4']);
+  video.volume(0)
+  video.loop();
+  video.hide();
+  
+  // Live API added with AI
+  loadDepartures();
+  setInterval(loadDepartures, 30000);
 }
 
+//Depatures of trams at stop (function)
+function displayTotalDepartures() {
+
+  // Animated counter
+  animatedCounter = lerp(animatedCounter, DailyTotalDepartures[0], 0.03);
+
+  // Primary text
+  noStroke();
+  fill(255);
+  textFont('Helvetica');
+  textStyle(BOLD);
+  textSize(200);
+  textAlign(RIGHT, CENTER);
+
+  text(round(animatedCounter), width - 55, height - 180);
+
+  // Secondary text
+  textSize(30);
+  textStyle(NORMAL);
+
+  text('Total daily departures', width - 55, height - 55);
+}
+
+//Line display function to draw the rectangles with numbers for each line
+function lineDisplay(rectY, colors, label) {
+    
+    //Box (top left corner)
+  fill(colors);
+  rect(55, rectY, 280, 80, cornerRadius);
+
+  //Text
+  noStroke();
+  fill(255);
+  textSize(40);
+  textFont('Helvetica Bold');
+  textAlign(CENTER, CENTER);
+  text(label, 55 + 280 / 2, rectY + 80 / 2);
+  
+}
+
+//Function for CSV data display
+function displayData(rectY, frequency, departures) {
+  // Box
+  noStroke();
+  fill(0, 200);
+  rect(55, rectY, 800, 80, cornerRadius);
+
+  // Primary text
+  fill(255);
+  textSize(30);
+  textFont('Helvetica');
+  textStyle(BOLD);
+  textAlign(LEFT, CENTER);
+
+  text(frequency + ' min', 400, rectY + 25);
+  text(departures, 600, rectY + 25);
+
+  // Secondary text
+  fill(255, 160);
+  textSize(16);
+  textStyle(NORMAL);
+
+  text('Average frequency', 400, rectY + 57);
+  text('Trams per day', 600, rectY + 57);
+}
+
+//Function for Hover
+function hoverLine(rectY) {
+  return mouseX >= 55 &&
+         mouseX <= 55 + 280 &&
+         mouseY >= rectY &&
+         mouseY <= rectY + 80;
+}
+
+//executing lineDisplay function for each line with their respective colors and numbers
 function draw() {
-    background(255);
+  image(video, 0, 0, width, height);
+  //filter(BLUR, 4);
 
-    let sampleCount = labels.length;
-    let pixelsPerUnit = (chartBottom - chartTop) / maxTotal; // how many pixels one unit of data is high
+  if (hoverLine(200)) {
+    displayData(200, Frequency[0], Departures[0]);
+  }
 
-    // the handles decide which samples are shown
-    let first = floor(map(handleX1, sliderLeft, sliderRight, 0, sampleCount));
-    let last = floor(map(handleX2, sliderLeft, sliderRight, 0, sampleCount));
-    first = min(first, sampleCount - 2);
-    last = max(last, first + 2); // always show at least two samples
+  else if (hoverLine(320)) {
+    displayData(320, Frequency[1], Departures[1]);
+  }
 
-    // sums[sample] is the height of all layers drawn so far
-    let sums = [];
-    for (let sample = 0; sample < sampleCount; sample++) {
-        sums.push(0);
-    }
+  else if (hoverLine(440)) {
+    displayData(440, Frequency[2], Departures[2]);
+  }
 
-    // draw the layers from bottom to top
-    for (let layer = 0; layer < values.length; layer++) {
-        fill(colors[layer % colors.length]);
-        beginShape();
+  else if (hoverLine(560)) {
+    displayData(560, Frequency[3], Departures[3]);
+  }
 
-        // the top edge, from left to right
-        for (let sample = first; sample < last; sample++) {
-            let x = map(sample, first, last - 1, sliderLeft, sliderRight);
-            vertex(x, chartBottom - (sums[sample] + values[layer][sample]) * pixelsPerUnit);
-        }
+  else if (hoverLine(680)) {
+    displayData(680, Frequency[4], Departures[4]);
+  }
 
-        // the bottom edge, from right to left
-        for (let sample = last - 1; sample >= first; sample--) {
-            let x = map(sample, first, last - 1, sliderLeft, sliderRight);
-            vertex(x, chartBottom - sums[sample] * pixelsPerUnit);
-        }
+  else if(hoverLine(800)) {
+    displayData(800, Frequency[5], Departures[5]);
+  }
 
-        endShape(CLOSE);
+  //Permanent display of lines
+  lineDisplay(200, line2, '2');
+  lineDisplay(320, line5, '5');
+  lineDisplay(440, line7, '7');
+  lineDisplay(560, line9, '9');
+  lineDisplay(680, line11, '11');
+  lineDisplay(800, line13, '13');
+  
 
-        // the next layer sits on top of this one
-        for (let sample = first; sample < last; sample++) {
-            sums[sample] += values[layer][sample];
-        }
-    }
+  //Paradeplatz text
+  noStroke()
+  fill(vbzBlue);
+  rect(width - 600 - 55, 40, 600, 120, cornerRadius2);
+  fill(255);
+  textSize(60);
+  textFont('Helvetica Bold');
+  textAlign(CENTER, CENTER);
+  text('Paradeplatz', width - 55 - 600 / 2, 100);
+  // Permanent display of total departures
+  displayTotalDepartures();
 
-    drawSlider();
-    fill(0);
-    textSize(18);
-    textAlign(LEFT, TOP);
-    text(labels[first], sliderLeft, sliderY + 25);
-    textAlign(RIGHT, TOP);
-    text(labels[last - 1], sliderRight, sliderY + 25);
+  // Live departure board
+  displayLiveDepartures();
 }
 
-function drawSlider() {
-    // the track, and the selected part
-    stroke(220);
-    strokeWeight(4);
-    line(sliderLeft, sliderY, sliderRight, sliderY);
-    stroke(0);
-    line(handleX1, sliderY, handleX2, sliderY);
-    noStroke();
+//Live API added with AI
+let liveDepartures = [];
 
-    // the handles
-    fill(0);
-    circle(handleX1, sliderY, handleRadius * 2);
-    circle(handleX2, sliderY, handleRadius * 2);
+let apiURL = 'https://transport.opendata.ch/v1/stationboard?station=Z%C3%BCrich%2C%20Paradeplatz&limit=10&transportations%5B%5D=tram';
+
+async function loadDepartures() {
+  try {
+    let data = await loadJSON(apiURL);
+
+    liveDepartures = data.stationboard;
+
+  }
+  catch (error) {
+  }
 }
 
-function mousePressed() {
-    // which handle is under the mouse?
-    if (dist(mouseX, mouseY, handleX1, sliderY) < 15) {
-        dragging = 1;
-    } else if (dist(mouseX, mouseY, handleX2, sliderY) < 15) {
-        dragging = 2;
-    }
-}
+function displayLiveDepartures() {
+  push();
 
-function mouseDragged() {
-    // a handle can't leave the slider, or pass the other handle
-    if (dragging == 1) {
-        handleX1 = constrain(mouseX, sliderLeft, handleX2 - 20);
-    }
-    if (dragging == 2) {
-        handleX2 = constrain(mouseX, handleX1 + 20, sliderRight);
-    }
-}
+  // Local variables
+  let boardWidth = 600;
+  let boardHeight = 360;
+  let boardX = width - boardWidth - 55;
+  let boardY = 200;
 
-function mouseReleased() {
-    dragging = 0;
+  // Background
+  noStroke();
+  fill(10);
+  rect(boardX, boardY, boardWidth, boardHeight, 10);
+
+  // Display title
+  fill('#FFD258');
+  textFont('monospace');
+  textStyle(NORMAL);
+  textSize(24);
+  textAlign(LEFT, CENTER);
+
+  text('Next Depatures', boardX + 25, boardY + 30);
+
+  // Departure rows
+  for (let i = 0; i < min(liveDepartures.length, 6); i++) {
+
+    let departure = liveDepartures[i];
+    let posY = boardY + 85 + i * 45;
+
+    let line = departure.number;
+    let destination = departure.to;
+
+    let departureTime =
+      departure.stop.prognosis?.departure ||
+      departure.stop.departure;
+
+    let minutes = max(0, ceil(
+      (new Date(departureTime).getTime() - Date.now()) / 60000
+    ));
+
+    // Line number
+    textAlign(LEFT, CENTER);
+    text(line, boardX + 25, posY);
+
+    // Destination
+    text(destination, boardX + 90, posY);
+
+    // Minutes until departure
+    textAlign(RIGHT, CENTER);
+    text(minutes + "'", boardX + boardWidth - 25, posY);
+  }
+
+  pop();
 }
