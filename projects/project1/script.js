@@ -1,4 +1,3 @@
-
 /* Project title: Rotation in our lives
 Word: ROTATE
 Gapping: According to the middlepoint of letter in order to make  letter turn without touching the other letters.
@@ -6,6 +5,9 @@ Typeface: Randomly spread circles around the word. Typeface should be circles
 Interaction: As user comes closer to the circles with mouseX, circles start spinning or turning. 
 Each letter should turn around its own axis as soon as MouseX enters the grid of corresponding letter.
 */
+
+
+// IMORTANT: RUN THIS CODE IN SMALL BROWSER WINDOW, OTHERWISE IT WILL NOT WORK PROPERLY
 
 let buffer;
 let buffer2;

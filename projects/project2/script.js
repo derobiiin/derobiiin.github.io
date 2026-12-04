@@ -164,6 +164,7 @@ function draw() {
 
   // Live departure board
   displayLiveDepartures();
+  fill(255);
 }
 
 //Live API added with AI
