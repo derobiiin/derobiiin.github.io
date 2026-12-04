@@ -36,6 +36,7 @@ async function setup() {
   // Live API added with AI
   loadDepartures();
   setInterval(loadDepartures, 30000);
+
 }
 
 //Depatures of trams at stop (function)
@@ -115,7 +116,7 @@ function hoverLine(rectY) {
 //executing lineDisplay function for each line with their respective colors and numbers
 function draw() {
   image(video, 0, 0, width, height);
-  //filter(BLUR, 4);
+  filter(BLUR, 2);
 
   if (hoverLine(200)) {
     displayData(200, Frequency[0], Departures[0]);
