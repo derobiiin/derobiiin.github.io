@@ -20,17 +20,17 @@ Be honest and specific.
 <!-- Where did AI help? Ideas, writing/debugging code, creating visual or audio assets, explaining a concept, refactoring, … -->
 
 - I used it to find mistakes inside my codes. 
-- In project one, I used AI after I finished my first draft. To sphere with the Rotation-pattern was created with assistance of AI (mainöy for texture inspiration purposes).
-- Everytime I did not understand a step that AI did I asked it to explain it to me properly.
-- AI helped me to realise ideas that are beyond my current knowldege e.g. creating the texture of text and mixing it with black and white backgrounds.
+- In project one, I used AI after I finished my first draft. The sphere with the Rotation-pattern was created with assistance of AI (mainly for texture inspiration purposes).
+- Every time I did not understand a step that AI did I asked it to explain it to me properly.
+- AI helped me to realise ideas that are beyond my current knowledge e.g. creating the texture of text and mixing it with black and white backgrounds.
 
 ### How did you use them?
 
 <!-- Include the key prompts you used, or a short summary of the back-and-forth. Be specific enough that someone could follow your process. -->
 
 - "Explain me why my current code is not running properly?"
-- "What kinds of changes need to be fixed/resolved to make then code run?"
-- "Why do I need to add this kind of value to function "bla" that it displays the code the way i want?"
+- "What kinds of changes need to be fixed/resolved to make the code run?"
+- "Why do I need to add this kind of value to function "bla" that it displays the code the way I want?"
 - "Which function of my code can I delete or unify to make it still work?"
 - "Based on the task, how would you rate my current project?"
 
@@ -46,7 +46,7 @@ Be honest and specific.
 - Colors/contrasts have been adjusted by myself.
 - Changed rotation axis myself as I liked it.
 - I decided how the overall design should look like, which theme it has and in which direction my theme is going to.
-- Fish eye perspective has been done by AI.
+- Fisheye perspective has been done by AI.
 
 ### Reflection
 
@@ -64,15 +64,15 @@ Be honest and specific.
 
 - Creating a CSV.
 - Find mistakes inside my codes. 
-- Embed the API and the animation of the Total Daily Depatures.
-- AI helped me to realise ideas that are beyond my current knowldege e.g. implementing the live depature API.
+- Embed the API and the animation of the Total Daily Departures.
+- AI helped me to realise ideas that are beyond my current knowldege e.g. implementing the live departure API.
 
 ### How did you use them?
 
 - "How do I implement a Live-API of the station "Zürich Paradeplatz" in my code"
 - "Explain me how you set up the Live-API?"
 - "Why is ... on line ... not working inside my code?"
-- "How do I animate "DailyTotalDepatures" that it is like a counter?"
+- "How do I animate "DailyTotalDepartures" that it is like a counter?"
 - "How can I layout a text underneath my numbers of the CSV displayed on the screen?"
 
 ### What was your own contribution?
